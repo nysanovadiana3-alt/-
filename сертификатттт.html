@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сертификат генераторы</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f1f5f9;
+            margin: 0;
+            padding: 15px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        h2 {
+            text-align: center;
+            color: #0f172a;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+        label {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 13px;
+            color: #475569;
+        }
+        input, select {
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Форматты таңдау стильдері */
+        .orientation-box {
+            background: #f8fafc;
+            padding: 10px 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #e2e8f0;
+        }
+        .orientation-box label {
+            color: #334155;
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+
+        /* Сертификат превью аймағы */
+        .preview-container {
+            margin-top: 20px;
+            border: 2px dashed #cbd5e1;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            background: #f8fafc;
+        }
+        
+        /* Сертификат өлшемдері (Альбомный/Книжный ауысады) */
+        .certificate-box {
+            position: relative;
+            width: 800px;
+            height: 550px; /* Әдепкі Альбомный */
+            margin: 0 auto;
+            background-size: cover;
+            background-position: center;
+            background-color: #fff;
+            border: 10px solid #d4af37;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Книжный формат класс арқылы қосылады */
+        .certificate-box.portrait {
+            width: 550px;
+            height: 780px;
+        }
+        
+        /* Сертификат ішіндегі абсолютті орналасатын элементтер */
+        .cert-element {
+            position: relative;
+            transition: transform 0.1s ease;
+        }
+
+        .cert-title { 
+            font-size: 32px; 
+            font-weight: bold; 
+            color: #2c3e50; 
+            margin-bottom: 8px; 
+            text-transform: uppercase; 
+        }
+        .cert-school { 
+            font-size: 18px; 
+            color: #555; 
+            margin-bottom: 10px; 
+        }
+        .cert-text { 
+            font-size: 16px; 
+            color: #444; 
+            margin: 5px 0;
+        }
+        .cert-name { 
+            font-size: 28px; 
+            font-weight: bold; 
+            color: #d4af37; 
+            margin: 8px 0; 
+            border-bottom: 2px solid #d4af37; 
+            display: inline-block; 
+            padding: 0 15px; 
+        }
+        .cert-date-wrap { 
+            margin-top: 15px; 
+            font-size: 14px; 
+            font-weight: bold; 
+        }
+
+        /* Ықшам және жинақы реттеу панелі (Accordion / Compact Grid) */
+        .controls-panel {
+            margin-top: 20px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 10px;
+            align-items: center;
+        }
+        .control-card {
+            background: #f8fafc;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 12px;
+        }
+        .control-card label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #334155;
+            margin-bottom: 0;
+        }
+        .control-card input[type="range"], 
+        .control-card input[type="color"] {
+            width: 100%;
+            cursor: pointer;
+            padding: 0;
+            height: 24px;
+        }
+        .actions-row {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        .btn-action {
+            background-color: #10b981;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: background 0.2s;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+        }
+        .btn-action:hover {
+            background-color: #059669;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Сертификат Генераторы</h2>
+    
+    <div class="form-grid">
+        <div class="form-group full-width">
+            <div class="orientation-box">
+                <label for="orientationSelect">Сертификат форматы:</label>
+                <select id="orientationSelect" style="width: 220px;">
+                    <option value="landscape">Альбомный (Көлденең)</option>
+                    <option value="portrait">Книжный (Тігінен)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group full-width">
+            <label for="bgImage">Сертификат суретін таңдау (Компьютерден):</label>
+            <input type="file" id="bgImage" accept="image/*">
+        </div>
+
+        <div class="form-group">
+            <label for="schoolInput">Мектеп атауы:</label>
+            <input type="text" id="schoolInput" value="№7 орта мектебі" placeholder="Мысалы: №7 орта мектебі">
+        </div>
+
+        <div class="form-group">
+            <label for="nameInput">Оқушының аты-жөні:</label>
+            <input type="text" id="nameInput" value="Аманжолқызы Айғаным" placeholder="Аты-жөнін енгізіңіз">
+        </div>
+
+        <div class="form-group">
+            <label for="subjectInput">Пән атауы:</label>
+            <input type="text" id="subjectInput" value="Робототехника және STEM" placeholder="Пән немесе курс атауы">
+        </div>
+
+        <div class="form-group">
+            <label for="dateInput">Берілген күні:</label>
+            <input type="date" id="dateInput">
+        </div>
+    </div>
+
+    <div class="preview-container">
+        <div class="certificate-box" id="certificate">
+            <div class="cert-element cert-title" id="outTitle">Сертификат</div>
+            <div class="cert-element cert-school" id="outSchool">№7 орта мектебі</div>
+            <div class="cert-element cert-text" id="outText1">Осы сертификат марапатталады:</div>
+            <div class="cert-element cert-name" id="outName">Аманжолқызы Айғаным</div>
+            <div class="cert-element cert-text" id="outSubjectLine">«<span id="outSubject">Робототехника және STEM</span>» курсынан сәтті өткені үшін.</div>
+            <div class="cert-element cert-date-wrap" id="outDateContainer">
+                Берілген күні: <span id="outDate">2026-08-10</span>
+            </div>
+        </div>
+
+        <div class="controls-panel">
+            <!-- Тақырып -->
+            <div class="control-card">
+                <label>Тақырып өлшемі & Түсі:</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="range" id="titleSize" min="20" max="50" value="32">
+                    <input type="color" id="titleColor" value="#2c3e50" style="width: 35px; height: 24px;">
+                </div>
+            </div>
+            <div class="control-card">
+                <label>Тақырыпты жылжыту (X / Y):</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="range" id="titlePosX" min="-150" max="150" value="0" title="Оңға-солға">
+                    <input type="range" id="titlePosY" min="-100" max="100" value="0" title="Жоғары-төмен">
+                </div>
+            </div>
+
+            <!-- Мектеп -->
+            <div class="control-card">
+                <label>Мектеп қаріпі мен орыны:</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="range" id="schoolSize" min="12" max="30" value="18">
+                    <input type="range" id="schoolPosX" min="-150" max="150" value="0">
+                    <input type="range" id="schoolPosY" min="-100" max="100" value="0">
+                </div>
+            </div>
+
+            <!-- Оқушы аты -->
+            <div class="control-card">
+                <label>Оқушы аты (Өлшем/Түс/Орын):</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="range" id="nameSize" min="20" max="45" value="28">
+                    <input type="color" id="nameColor" value="#d4af37" style="width: 35px; height: 24px;">
+                </div>
+                <div style="display: flex; gap: 5px; margin-top: 2px;">
+                    <input type="range" id="namePosX" min="-150" max="150" value="0">
+                    <input type="range" id="namePosY" min="-100" max="100" value="0">
+                </div>
+            </div>
+
+            <!-- Пән -->
+            <div class="control-card">
+                <label>Пән мәтіні (Өлшем/Түс/Орын):</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="range" id="subjectSize" min="12" max="30" value="16">
+                    <input type="color" id="subjectColor" value="#444444" style="width: 35px; height: 24px;">
+                </div>
+                <div style="display: flex; gap: 5px; margin-top: 2px;">
+                    <input type="range" id="subjectPosX" min="-150" max="150" value="0">
+                    <input type="range" id="subjectPosY" min="-100" max="100" value="0">
+                </div>
+            </div>
+
+            <!-- Күн -->
+            <div class="control-card">
+                <label>Берілген күн (Өлшем пен орын):</label>
+                <div style="display: flex; gap: 5px;">
+                    <input type="range" id="dateSize" min="10" max="24" value="14">
+                    <input type="range" id="datePosX" min="-150" max="150" value="0">
+                    <input type="range" id="datePosY" min="-100" max="100" value="0">
+                </div>
+            </div>
+
+            <!-- Рамка түсі және батырма -->
+            <div class="control-card">
+                <label>Сертификат жиектемесі:</label>
+                <input type="color" id="borderColor" value="#d4af37">
+            </div>
+
+            <div class="actions-row">
+                <button class="btn-action" onclick="printCertificate()">Басып шығару / Жүктеу (PDF)</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const bgInput = document.getElementById('bgImage');
+    const certificate = document.getElementById('certificate');
+    const orientationSelect = document.getElementById('orientationSelect');
+    
+    const schoolInput = document.getElementById('schoolInput');
+    const nameInput = document.getElementById('nameInput');
+    const subjectInput = document.getElementById('subjectInput');
+    const dateInput = document.getElementById('dateInput');
+
+    const outSchool = document.getElementById('outSchool');
+    const outName = document.getElementById('outName');
+    const outSubject = document.getElementById('outSubject');
+    const outDate = document.getElementById('outDate');
+    const outTitle = document.getElementById('outTitle');
+    const outText1 = document.getElementById('outText1');
+    const outSubjectLine = document.getElementById('outSubjectLine');
+    const outDateContainer = document.getElementById('outDateContainer');
+
+    // Күнді автоматты қою
+    dateInput.valueAsDate = new Date();
+    outDate.textContent = dateInput.value;
+
+    // Альбомный / Книжный форматын ауыстыру
+    orientationSelect.addEventListener('change', () => {
+        if (orientationSelect.value === 'portrait') {
+            certificate.classList.add('portrait');
+        } else {
+            certificate.classList.remove('portrait');
+        }
+    });
+
+    // Мәтіндерді байланыстыру
+    schoolInput.addEventListener('input', () => outSchool.textContent = schoolInput.value);
+    nameInput.addEventListener('input', () => outName.textContent = nameInput.value);
+    subjectInput.addEventListener('input', () => outSubject.textContent = subjectInput.value);
+    dateInput.addEventListener('input', () => outDate.textContent = dateInput.value);
+
+    // Фон суретін жүктеу
+    bgInput.addEventListener('change', function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                certificate.style.backgroundImage = `url('${e.target.result}')`;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Өлшем, түс және орын ауыстыру (X және Y осьтері бойынша) функцияларын қосу
+    function setupElementControls(el, sizeId, posXId, posYId, colorId) {
+        const sizeInput = document.getElementById(sizeId);
+        const posXInput = document.getElementById(posXId);
+        const posYInput = document.getElementById(posYId);
+        const colorInput = colorId ? document.getElementById(colorId) : null;
+
+        function updateTransform() {
+            const x = posXInput ? posXInput.value : 0;
+            const y = posYInput ? posYInput.value : 0;
+            el.style.transform = `translate(${x}px, ${y}px)`;
+        }
+
+        if (sizeInput) {
+            sizeInput.addEventListener('input', () => el.style.fontSize = sizeInput.value + 'px');
+        }
+        if (posXInput) posXInput.addEventListener('input', updateTransform);
+        if (posYInput) posYInput.addEventListener('input', updateTransform);
+        
+        if (colorInput) {
+            colorInput.addEventListener('input', () => {
+                el.style.color = colorInput.value;
+                if (el.classList.contains('cert-name')) {
+                    el.style.borderColor = colorInput.value;
+                }
+            });
+        }
+    }
+
+    setupElementControls(outTitle, 'titleSize', 'titlePosX', 'titlePosY', 'titleColor');
+    setupElementControls(outSchool, 'schoolSize', 'schoolPosX', 'schoolPosY', null);
+    setupElementControls(outName, 'nameSize', 'namePosX', 'namePosY', 'nameColor');
+    setupElementControls(outSubjectLine, 'subjectSize', 'subjectPosX', 'subjectPosY', 'subjectColor');
+    setupElementControls(outDateContainer, 'dateSize', 'datePosX', 'datePosY', null);
+
+    // Жиектеме (Рамка) түсін өзгерту
+    document.getElementById('borderColor').addEventListener('input', (e) => {
+        certificate.style.borderColor = e.target.value;
+    });
+
+    // Басып шығару / жүктеу функциясы
+    function printCertificate() {
+        window.print();
+    }
+</script>
+
+</body>
+</html>
